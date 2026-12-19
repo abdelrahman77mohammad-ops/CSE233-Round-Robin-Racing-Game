@@ -59,6 +59,10 @@ public class RaceState {
     private int weatherChangeCount = 0;
     private int weatherAckCount = 0;
     private int monotonicPositionViolationCount = 0;
+    private int carWaitCount = 0;
+    private int schedulerWaitCount = 0;
+    private int pauseWaitCount = 0;
+    private int signalDispatchCount = 0;
 
     public RaceState(List<Car> cars, double finishLineDistance, int timeQuantumSteps,
                      TrackEnvironment environment, String schedulerThreadName) {
@@ -87,9 +91,11 @@ public class RaceState {
      * or the race terminates. Zero busy waiting.
      */
     public boolean awaitCarTurn(int carIndex) throws InterruptedException {
+        validateCarIndex(carIndex);
         lock.lock();
         try {
             while (raceRunning && activeCarIndex != carIndex) {
+                carWaitCount++;
                 carTurnSignals[carIndex].await();
             }
             return raceRunning && activeCarIndex == carIndex
@@ -105,9 +111,11 @@ public class RaceState {
      * and blocks until the car signals turnCompletedSignal.
      */
     public boolean grantTurnAndWait(int carIndex, int cycle, int turn) throws InterruptedException {
+        validateCarIndex(carIndex);
         lock.lock();
         try {
             while (raceRunning && racePaused) {
+                pauseWaitCount++;
                 pauseResumedSignal.await();
             }
             if (!raceRunning) {
@@ -123,9 +131,11 @@ public class RaceState {
             activeCarIndex = carIndex;
             turnInProgress = true;
 
+            signalDispatchCount++;
             carTurnSignals[carIndex].signal();
 
             while (raceRunning && turnInProgress) {
+                schedulerWaitCount++;
                 turnCompletedSignal.await();
             }
             return raceRunning;
@@ -139,6 +149,7 @@ public class RaceState {
      * Checks weather notifications and whether the car must skip this turn (BLOCKED).
      */
     public TurnStartInfo beginActiveCarTurn(int carIndex) {
+        validateCarIndex(carIndex);
         lock.lock();
         try {
             if (!assertTurnOwnershipLocked(carIndex, "beginActiveCarTurn")) {
@@ -187,6 +198,7 @@ public class RaceState {
     public StepResult advanceActiveCarOneStep(int carIndex, TrackEnvironment environment,
                                               double[] turnBoostFactorRef,
                                               StringBuilder turnNotes) {
+        validateCarIndex(carIndex);
         lock.lock();
         try {
             if (!assertTurnOwnershipLocked(carIndex, "advanceActiveCarOneStep")) {
@@ -287,11 +299,13 @@ public class RaceState {
      * Finalizes the active car's turn, records TurnRecord, and signals the scheduler.
      */
     public void completeCarTurn(int carIndex, double startPos, String note, boolean skipAlreadyRecorded) {
+        validateCarIndex(carIndex);
         lock.lock();
         try {
             if (!assertTurnOwnershipLocked(carIndex, "completeCarTurn")) {
                 turnInProgress = false;
                 activeCarIndex = -1;
+                signalDispatchCount++;
                 turnCompletedSignal.signal();
                 return;
             }
@@ -320,6 +334,7 @@ public class RaceState {
 
             activeCarIndex = -1;
             turnInProgress = false;
+            signalDispatchCount++;
             turnCompletedSignal.signal();
         } finally {
             lock.unlock();
@@ -342,6 +357,7 @@ public class RaceState {
             appendLogLocked("Weather Thread: " + prev.getDisplayName() + " -> "
                     + nextWeather.getDisplayName() + " ("
                     + String.format("%.1fx", nextWeather.getSpeedMultiplier()) + " speed)");
+            signalDispatchCount++;
             weatherChangedSignal.signalAll();
         } finally {
             lock.unlock();
@@ -364,6 +380,7 @@ public class RaceState {
                 racePaused = paused;
                 appendLogLocked(paused ? "Scheduler PAUSED by user." : "Scheduler RESUMED by user.");
                 if (!paused) {
+                    signalDispatchCount++;
                     pauseResumedSignal.signalAll();
                 }
             }
@@ -391,6 +408,7 @@ public class RaceState {
     }
 
     public boolean isCarFinished(int carIndex) {
+        validateCarIndex(carIndex);
         lock.lock();
         try {
             return cars.get(carIndex).getStatus() == CarStatus.FINISHED;
@@ -448,6 +466,7 @@ public class RaceState {
             if (reason != null && !reason.isBlank()) {
                 appendLogLocked(reason);
             }
+            appendLogLocked(buildSyncMetricsSummaryLocked());
             pauseResumedSignal.signalAll();
             turnCompletedSignal.signalAll();
             weatherChangedSignal.signalAll();
@@ -488,7 +507,8 @@ public class RaceState {
                     new ArrayList<>(turnHistory),
                     Collections.unmodifiableList(trackFeatures),
                     bonusEnabled,
-                    schedulerThreadName
+                    schedulerThreadName,
+                    buildSyncMetricsSummaryLocked()
             );
         } finally {
             lock.unlock();
@@ -528,6 +548,74 @@ public class RaceState {
             return weatherAckCount;
         } finally {
             lock.unlock();
+        }
+    }
+
+    public int getCarWaitCount() {
+        lock.lock();
+        try {
+            return carWaitCount;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public int getSchedulerWaitCount() {
+        lock.lock();
+        try {
+            return schedulerWaitCount;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public int getPauseWaitCount() {
+        lock.lock();
+        try {
+            return pauseWaitCount;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public int getSignalDispatchCount() {
+        lock.lock();
+        try {
+            return signalDispatchCount;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public boolean isSyncHealthy() {
+        lock.lock();
+        try {
+            return concurrentViolationCount == 0 && monotonicPositionViolationCount == 0;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public String getSyncMetricsSummary() {
+        lock.lock();
+        try {
+            return buildSyncMetricsSummaryLocked();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private String buildSyncMetricsSummaryLocked() {
+        return String.format(
+                "Sync Metrics (Lab 6 Mutex/Cond): carWaits=%d, schedulerWaits=%d, pauseWaits=%d, signals=%d, ownershipViolations=%d, monotonicViolations=%d, zeroBusyWait=true",
+                carWaitCount, schedulerWaitCount, pauseWaitCount, signalDispatchCount,
+                concurrentViolationCount, monotonicPositionViolationCount
+        );
+    }
+
+    private void validateCarIndex(int carIndex) {
+        if (carIndex < 0 || carIndex >= cars.size()) {
+            throw new IllegalArgumentException("Invalid carIndex: " + carIndex + " (valid: 0.." + (cars.size() - 1) + ")");
         }
     }
 
