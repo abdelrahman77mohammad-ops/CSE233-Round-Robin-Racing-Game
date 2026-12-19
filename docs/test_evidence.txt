@@ -1,6 +1,6 @@
 =====================================================================
   AIU CSE233 - ROUND-ROBIN RACING GAME: AUTOMATED TEST EVIDENCE
-  Executed: 2026-12-19 15:32:20
+  Executed: 2026-12-19 16:42:37
   Runner Thread: main
 =====================================================================
 
@@ -25,7 +25,7 @@
        CarThreads=5 allTERMINATED=true, WeatherThread=TERMINATED, SchedulerFlag=true
 
 [PASS] Test 7 (Bonus): Weather Thread, Boost Zones, Obstacles & Events
-       WeatherChanges=25, CarWeatherAcks=124, BoostHits=33, ObstacleHits=50, Breakdowns=11, NitroBoosts=18
+       WeatherChanges=25, CarWeatherAcks=122, BoostHits=31, ObstacleHits=46, Breakdowns=10, NitroBoosts=20
 
 ---------------------------------------------------------------------
 SUMMARY: 7 / 7 tests passed.
