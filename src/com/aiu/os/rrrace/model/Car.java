@@ -23,9 +23,18 @@ public class Car {
     private int totalStepsExecuted;
 
     public Car(int id, String name, String colorHex, double baseSpeed) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("Car id must be positive.");
+        }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Car name cannot be blank.");
+        }
+        if (baseSpeed <= 0.0) {
+            throw new IllegalArgumentException("Car baseSpeed must be positive.");
+        }
         this.id = id;
         this.name = name;
-        this.colorHex = colorHex;
+        this.colorHex = (colorHex != null && !colorHex.isBlank()) ? colorHex : "#FFFFFF";
         this.baseSpeed = baseSpeed;
         this.position = 0.0;
         this.status = CarStatus.WAITING;
@@ -149,5 +158,23 @@ public class Car {
 
     public void incrementTotalStepsExecuted() {
         this.totalStepsExecuted++;
+    }
+
+    public boolean isFinished() {
+        return status == CarStatus.FINISHED;
+    }
+
+    public double getProgressPercent(double finishLineDistance) {
+        return finishLineDistance <= 0.0 ? 0.0 : Math.min(100.0, (position / finishLineDistance) * 100.0);
+    }
+
+    public double getAverageDeltaPerTurn() {
+        return turnsTaken == 0 ? 0.0 : position / turnsTaken;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Car-%d %s [pos=%.1f, status=%s, turns=%d, steps=%d]",
+                id, name, position, status, turnsTaken, totalStepsExecuted);
     }
 }

@@ -4,6 +4,7 @@ import com.aiu.os.rrrace.environment.TrackEnvironment;
 import com.aiu.os.rrrace.sync.RaceSnapshot;
 import com.aiu.os.rrrace.sync.RaceState;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
@@ -18,6 +19,9 @@ public class CarThread implements Runnable {
     private final TrackEnvironment environment;
     private final long stepDelayMs;
     private final Consumer<RaceSnapshot> onUpdate;
+    private final AtomicInteger turnsExecuted = new AtomicInteger(0);
+    private final AtomicInteger skippedTurnsCount = new AtomicInteger(0);
+    private volatile boolean terminatedCleanly = false;
 
     public CarThread(int carIndex, RaceState raceState, TrackEnvironment environment,
                      long stepDelayMs, Consumer<RaceSnapshot> onUpdate) {
@@ -48,6 +52,8 @@ public class CarThread implements Runnable {
                         Thread.sleep(Math.min(stepDelayMs * 2L, 260L));
                     }
                     raceState.completeCarTurn(carIndex, startInfo.startPosition, startInfo.prefixNote, true);
+                    skippedTurnsCount.incrementAndGet();
+                    turnsExecuted.incrementAndGet();
                     emitUpdate();
                     continue;
                 }
@@ -76,6 +82,7 @@ public class CarThread implements Runnable {
                 }
 
                 raceState.completeCarTurn(carIndex, startInfo.startPosition, turnNotes.toString(), false);
+                turnsExecuted.incrementAndGet();
                 emitUpdate();
 
                 if (finishedDuringTurn || raceState.isCarFinished(carIndex)) {
@@ -84,7 +91,25 @@ public class CarThread implements Runnable {
             }
         } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
+        } finally {
+            terminatedCleanly = true;
         }
+    }
+
+    public int getCarIndex() {
+        return carIndex;
+    }
+
+    public int getTurnsExecuted() {
+        return turnsExecuted.get();
+    }
+
+    public int getSkippedTurnsCount() {
+        return skippedTurnsCount.get();
+    }
+
+    public boolean isTerminatedCleanly() {
+        return terminatedCleanly;
     }
 
     private void emitUpdate() {
