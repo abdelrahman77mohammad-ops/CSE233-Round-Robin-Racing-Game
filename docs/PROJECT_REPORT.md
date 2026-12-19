@@ -148,11 +148,11 @@ Full raw output is archived in [`docs/test_evidence.txt`](test_evidence.txt) (ex
 |---|---|---|---|
 | **Test 1: Normal Race** | 3+ cars follow strict cyclic RR order | 4 cars, 32 turns, `StrictCyclic=true`: `C1->C2->C3->C4->C1->C2->C3->C4->C1->C2->C3->C4` | **PASS** |
 | **Test 2: Different Time Quantum** | Changing quantum changes progress per turn | `Q=1`: `2.50` units/turn (48 turns) vs `Q=4`: `10.00` units/turn (12 turns) | **PASS** |
-| **Test 3: Car Finishes Early** | Finished car is skipped in later cycles | `Rocket` finished at Turn 4 (`totalTurns=2`), `Cruise` took 8 turns, `ReceivedTurnAfterFinish=false` | **PASS** |
-| **Test 4: Simultaneous Access** | Shared positions & statuses updated safely | 6 cars + rapid Weather thread: `OwnershipViolations=0`, `MonotonicPosViolations=0`, `UniqueRanks=true` | **PASS** |
+| **Test 3: Car Finishes Early** | Finished car is skipped in later cycles | `Rocket` finished at Turn 4 (`totalTurns=2`), `Cruise` took 8 turns, `ReceivedTurnAfterFinish=false`, `SkippedFinishedChecks=6` | **PASS** |
+| **Test 4: Simultaneous Access** | Shared positions & statuses updated safely | 6 cars + rapid Weather thread: `OwnershipViolations=0`, `MonotonicPosViolations=0`, `UniqueRanks=true`, `carWaits=112`, `schedulerWaits=112`, `signals=234`, `zeroBusyWait=true` | **PASS** |
 | **Test 5: Race Termination** | Stops properly on ending condition | `StopOn1stWinner`: `completed=true, finishedCount=1`; `AllFinish`: `completed=true, finishedCount=3` | **PASS** |
 | **Test 6: Thread Cleanup** | All threads joined & terminated safely | `CarThreads=5 allTERMINATED=true`, `WeatherThread=TERMINATED`, `SchedulerFlag=true` | **PASS** |
-| **Test 7: Bonus Extensions** | Weather thread, boosts, obstacles, events | `WeatherChanges=25, CarWeatherAcks=124, BoostHits=33, ObstacleHits=50, Breakdowns=11, NitroBoosts=18` | **PASS** |
+| **Test 7: Bonus Extensions** | Weather thread, boosts, obstacles, events | `WeatherChanges=24, CarWeatherAcks=121, BoostHits=30, ObstacleHits=49, ObstacleBlocks=7, Breakdowns=14, NitroBoosts=20` | **PASS** |
 
 ---
 
@@ -161,3 +161,17 @@ Full raw output is archived in [`docs/test_evidence.txt`](test_evidence.txt) (ex
 1. **Initial Setup & Starting Grid** (`docs/screenshots/01_initial_setup.png`) — Shows configurable parameters, Boost/Obstacle zones, initial `WAITING` states, and `SCHEDULER: main`.
 2. **Mid-Race Round-Robin Execution** (`docs/screenshots/02_mid_race_round_robin.png`) — Shows `C1 Apex Red` highlighted as active (`RUNNING`), `C5 Cyber Violet` temporarily `BLOCKED` after an engine breakdown, live weather updates in the log, and the cyclic turn timeline (`C2 (cy1) -> C3 (cy1) -> C4 (cy1) -> C5 (cy1) -> C1 (cy2) -> ...`).
 3. **Final Leaderboard & Safe Cleanup** (`docs/screenshots/03_final_leaderboard.png`) — Shows winner announcement (`Blue Bolt`), finished cars skipped in late cycles (`C1(cy14) -> C3(cy14) -> C4(cy14) -> C5(cy14) -> C4(cy15) -> C5(cy15)`), complete final ranks, and `allThreadsTerminated=true`.
+
+---
+
+## 9. GitHub Team Integration
+
+All five team members contributed on independent feature branches targeting `main`, preserving clean module ownership with zero merge conflicts:
+
+| # | Team Member | Student ID | GitHub Account | Feature Branch | Status |
+|---|---|---|---|---|---|
+| 1 | **Abdulrahman Mohamed** | `24100577` | `abdelrahman77mohammad-ops` | `feature/abdulrahman-scheduler-metrics` | Merged (`56a800e`) |
+| 2 | **Youssef El-Serafy** | `24100476` | `elserafyyousef4-tech` | `feature/youssef-sync-telemetry` | Merged (PR #1, `401074f`) |
+| 3 | **Adham** | `24100500` | `adhamwaheed1` | `feature/adham-car-engine` | Merged (PR #2, `081e46a`) |
+| 4 | **Khaled Mohamed** | `24100541` | `km888569-Tyson` | `feature/khaled-environment-telemetry` | Merged (PR #3, `1d9d266`) |
+| 5 | **Hassan Yasser** | `24100535` | `Hass427` | `feature/hassan-ui-tests-docs` | PR #4 (Final integration) |

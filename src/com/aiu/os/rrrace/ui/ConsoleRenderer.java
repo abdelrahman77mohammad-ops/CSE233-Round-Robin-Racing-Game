@@ -20,14 +20,7 @@ public class ConsoleRenderer {
         System.out.println("=================================================================");
         System.out.println("       AIU CSE233 - ROUND-ROBIN RACING GAME (CLI MODE)          ");
         System.out.println("=================================================================");
-        System.out.println("Scheduler Thread : " + Thread.currentThread().getName());
-        System.out.println("Cars             : " + config.getCarCount());
-        System.out.println("Finish Distance  : " + String.format("%.1f units", config.getFinishLineDistance()));
-        System.out.println("Time Quantum     : " + config.describeQuantum());
-        System.out.println("Stop on 1st Win  : " + (config.isStopOnFirstWinner() ? "Yes" : "No (all finish)"));
-        System.out.println("Bonus Systems    : " + (config.isBonusEnabled()
-                ? "ON (Weather Thread, Boost Zones, Obstacles, Random Events)"
-                : "OFF (Core RR only)"));
+        System.out.println(config.formatInitialSummary(Thread.currentThread().getName()));
         System.out.println("-----------------------------------------------------------------");
         System.out.printf("%-6s %-14s %-10s %-10s%n", "ID", "Car Name", "BaseSpeed", "Status");
         for (Car c : config.instantiateCars()) {
@@ -58,12 +51,13 @@ public class ConsoleRenderer {
         for (Car car : snapshot.getCars()) {
             String bar = buildTrackBar(car.getPosition(), snapshot.getFinishLineDistance());
             String rankTag = car.getFinishRank() > 0 ? " [#" + car.getFinishRank() + "]" : "";
-            System.out.printf("  Car-%d %-12s |%s| %5.1f/%-5.1f %-8s (T=%d)%s%n",
+            System.out.printf("  Car-%d %-12s |%s| %5.1f/%-5.1f (%3.0f%%) %-8s (T=%d)%s%n",
                     car.getId(),
                     car.getName(),
                     bar,
                     car.getPosition(),
                     snapshot.getFinishLineDistance(),
+                    car.getProgressPercent(snapshot.getFinishLineDistance()),
                     car.getStatus(),
                     car.getTurnsTaken(),
                     rankTag);
@@ -106,6 +100,9 @@ public class ConsoleRenderer {
                     c.getStatus(), c.getTurnsTaken());
         }
         System.out.println("=================================================================");
+        if (snapshot.getSyncMetricsSummary() != null && !snapshot.getSyncMetricsSummary().isBlank()) {
+            System.out.println(snapshot.getSyncMetricsSummary());
+        }
     }
 
     private String buildTrackBar(double position, double finishLine) {
