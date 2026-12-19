@@ -31,6 +31,16 @@ public enum WeatherCondition {
         return code;
     }
 
+    public boolean isAdverse() {
+        return speedMultiplier < 1.0;
+    }
+
+    public String getEffectDescription() {
+        return speedMultiplier < 1.0
+                ? String.format("Reduces car speed to %.0f%%", speedMultiplier * 100.0)
+                : "Normal track grip (100% speed)";
+    }
+
     @Override
     public String toString() {
         return displayName + " (" + String.format("%.1fx", speedMultiplier) + ")";

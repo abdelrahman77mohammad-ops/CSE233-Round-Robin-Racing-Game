@@ -19,6 +19,15 @@ public class TrackFeature {
 
     public TrackFeature(Type type, double startPos, double endPos, String label,
                         double speedMultiplier, boolean causesLostTurn) {
+        if (type == null) {
+            throw new IllegalArgumentException("TrackFeature type cannot be null.");
+        }
+        if (endPos <= startPos) {
+            throw new IllegalArgumentException("TrackFeature endPos must be greater than startPos.");
+        }
+        if (speedMultiplier <= 0.0) {
+            throw new IllegalArgumentException("TrackFeature speedMultiplier must be positive.");
+        }
         this.type = type;
         this.startPos = startPos;
         this.endPos = endPos;
@@ -53,5 +62,16 @@ public class TrackFeature {
 
     public boolean causesLostTurn() {
         return causesLostTurn;
+    }
+
+    public double getLength() {
+        return endPos - startPos;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%s [%s %.1f-%.1f, %.2fx%s]",
+                label, type, startPos, endPos, speedMultiplier,
+                causesLostTurn ? ", may block" : "");
     }
 }

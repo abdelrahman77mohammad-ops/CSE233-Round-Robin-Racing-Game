@@ -27,6 +27,7 @@ public class TrackEnvironment {
     private final AtomicInteger obstacleHits = new AtomicInteger(0);
     private final AtomicInteger breakdownEvents = new AtomicInteger(0);
     private final AtomicInteger nitroEvents = new AtomicInteger(0);
+    private final AtomicInteger obstaclePenaltyTriggers = new AtomicInteger(0);
 
     public TrackEnvironment(boolean bonusEnabled, double finishLineDistance, Long seed) {
         this.bonusEnabled = bonusEnabled;
@@ -133,7 +134,11 @@ public class TrackEnvironment {
     }
 
     public synchronized boolean shouldTriggerObstaclePenalty() {
-        return bonusEnabled && random.nextDouble() < 0.35;
+        boolean triggered = bonusEnabled && random.nextDouble() < 0.35;
+        if (triggered) {
+            obstaclePenaltyTriggers.incrementAndGet();
+        }
+        return triggered;
     }
 
     public void recordBoostHit() {
@@ -158,5 +163,21 @@ public class TrackEnvironment {
 
     public int getNitroEvents() {
         return nitroEvents.get();
+    }
+
+    public int getObstaclePenaltyTriggers() {
+        return obstaclePenaltyTriggers.get();
+    }
+
+    public int getTotalBonusEventsCount() {
+        return boostHits.get() + obstacleHits.get() + breakdownEvents.get() + nitroEvents.get();
+    }
+
+    public String getEnvironmentMetricsSummary() {
+        return String.format(
+                "Environment Metrics (Bonus): enabled=%s, zones=%d, boostHits=%d, obstacleHits=%d, obstacleBlocks=%d, breakdowns=%d, nitroBoosts=%d",
+                bonusEnabled, features.size(), boostHits.get(), obstacleHits.get(),
+                obstaclePenaltyTriggers.get(), breakdownEvents.get(), nitroEvents.get()
+        );
     }
 }
