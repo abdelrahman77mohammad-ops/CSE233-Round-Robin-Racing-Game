@@ -1,0 +1,32 @@
+=====================================================================
+  AIU CSE233 - ROUND-ROBIN RACING GAME: AUTOMATED TEST EVIDENCE
+  Executed: 2026-12-19 15:32:20
+  Runner Thread: main
+=====================================================================
+
+[PASS] Test 1: Normal Race (Cyclic Round-Robin Order)
+       Cars=4, TotalTurns=32, AllFinished=true, StrictCyclic=true
+       First 12 turns: C1->C2->C3->C4->C1->C2->C3->C4->C1->C2->C3->C4
+
+[PASS] Test 2: Different Time Quantum
+       Quantum=1 -> delta/turn=2.50, totalTurns=48 | Quantum=4 -> delta/turn=10.00, totalTurns=12
+
+[PASS] Test 3: Car Finishes Early (Skipped in Later Cycles)
+       Rocket finished at Turn=4 (totalTurns=2), Cruise totalTurns=8, ReceivedTurnAfterFinish=false
+
+[PASS] Test 4: Simultaneous Access & Shared State Integrity
+       Cars=6, OwnershipViolations=0, MonotonicPosViolations=0, FinishingOrderSize=6, UniqueRanks=true
+
+[PASS] Test 5: Race Termination (Stop-on-Winner & All-Finish)
+       StopOn1stWinner: completed=true, finishedCount=1, winner=Sprinter
+       AllFinish: completed=true, finishedCount=3
+
+[PASS] Test 6: Thread Cleanup (Safe join() & Termination)
+       CarThreads=5 allTERMINATED=true, WeatherThread=TERMINATED, SchedulerFlag=true
+
+[PASS] Test 7 (Bonus): Weather Thread, Boost Zones, Obstacles & Events
+       WeatherChanges=25, CarWeatherAcks=124, BoostHits=33, ObstacleHits=50, Breakdowns=11, NitroBoosts=18
+
+---------------------------------------------------------------------
+SUMMARY: 7 / 7 tests passed.
+=====================================================================

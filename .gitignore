@@ -1,0 +1,8 @@
+out/
+*.class
+sources.list
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.DS_Store
+Thumbs.db
