@@ -176,7 +176,8 @@ public class RaceTestSuite {
                 new Car(3, "Steady", "#10B981", 2.5)
         );
         RaceConfig cfg = new RaceConfig(cars, 40.0, 2, 0L, false, false, 1000L, 7L);
-        RaceSnapshot snap = new RoundRobinScheduler(cfg, null).runRace();
+        RoundRobinScheduler scheduler = new RoundRobinScheduler(cfg, null);
+        RaceSnapshot snap = scheduler.runRace();
 
         int rocketFinishTurn = -1;
         boolean rocketTurnAfterFinish = false;
@@ -193,7 +194,10 @@ public class RaceTestSuite {
 
         int rocketTurns = snap.getCars().get(0).getTurnsTaken();
         int cruiseTurns = snap.getCars().get(1).getTurnsTaken();
-        boolean passed = rocketFinishTurn > 0 && !rocketTurnAfterFinish && cruiseTurns > rocketTurns;
+        int skippedChecks = scheduler.getSkippedFinishedCount();
+        boolean passed = rocketFinishTurn > 0 && !rocketTurnAfterFinish && cruiseTurns > rocketTurns
+                && snap.getCars().get(0).isFinished() && CarStatus.FINISHED.isTerminal()
+                && skippedChecks > 0;
 
         return new TestResult(
                 "Test 3: Car Finishes Early (Skipped in Later Cycles)",
@@ -201,6 +205,7 @@ public class RaceTestSuite {
                 "Rocket finished at Turn=" + rocketFinishTurn
                         + " (totalTurns=" + rocketTurns + "), Cruise totalTurns=" + cruiseTurns
                         + ", ReceivedTurnAfterFinish=" + rocketTurnAfterFinish
+                        + ", SkippedFinishedChecks=" + skippedChecks
         );
     }
 
@@ -224,7 +229,12 @@ public class RaceTestSuite {
         }
 
         boolean passed = ownershipViolations == 0 && monotonicViolations == 0
-                && allValidRanks && uniqueRanks;
+                && allValidRanks && uniqueRanks
+                && state.isSyncHealthy()
+                && state.getCarWaitCount() > 0
+                && state.getSchedulerWaitCount() > 0
+                && state.getSignalDispatchCount() > 0
+                && snap.getFinishedCarCount() == 6;
 
         return new TestResult(
                 "Test 4: Simultaneous Access & Shared State Integrity",
@@ -233,6 +243,7 @@ public class RaceTestSuite {
                         + ", MonotonicPosViolations=" + monotonicViolations
                         + ", FinishingOrderSize=" + snap.getFinishingOrder().size()
                         + ", UniqueRanks=" + uniqueRanks
+                        + "\n" + state.getSyncMetricsSummary()
         );
     }
 
@@ -321,7 +332,8 @@ public class RaceTestSuite {
         int randomEvents = env.getBreakdownEvents() + env.getNitroEvents();
 
         boolean passed = weatherChanges >= 1 && weatherAcks >= 1
-                && boostHits >= 1 && obstacleHits >= 1 && randomEvents >= 1;
+                && boostHits >= 1 && obstacleHits >= 1 && randomEvents >= 1
+                && env.getTotalBonusEventsCount() >= 3;
 
         return new TestResult(
                 "Test 7 (Bonus): Weather Thread, Boost Zones, Obstacles & Events",
@@ -330,6 +342,7 @@ public class RaceTestSuite {
                         + ", BoostHits=" + boostHits + ", ObstacleHits=" + obstacleHits
                         + ", Breakdowns=" + env.getBreakdownEvents()
                         + ", NitroBoosts=" + env.getNitroEvents()
+                        + "\n" + env.getEnvironmentMetricsSummary()
         );
     }
 }

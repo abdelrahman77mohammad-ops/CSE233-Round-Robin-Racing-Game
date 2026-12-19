@@ -372,16 +372,18 @@ public class RaceFrame extends JFrame {
 
         if (snapshot.isBonusEnabled()) {
             lblWeather.setText(snapshot.getCurrentWeather().getDisplayName());
+            lblWeather.setToolTipText(snapshot.getCurrentWeather().getEffectDescription());
         } else {
             lblWeather.setText("Disabled");
+            lblWeather.setToolTipText("Bonus weather disabled");
         }
 
-        if (snapshot.getActiveCarIndex() >= 0 && snapshot.getActiveCarIndex() < snapshot.getCars().size()) {
-            Car active = snapshot.getCars().get(snapshot.getActiveCarIndex());
+        Car active = snapshot.getActiveCar();
+        if (active != null) {
             lblActive.setText("C" + active.getId() + " " + active.getName());
             lblActive.setForeground(ACCENT_BLUE);
         } else if (snapshot.isRaceCompleted()) {
-            lblActive.setText("Complete");
+            lblActive.setText("Complete (" + snapshot.getFinishedCarCount() + "/" + snapshot.getCars().size() + ")");
             lblActive.setForeground(ACCENT_GREEN);
         } else {
             lblActive.setText("Idle");
@@ -418,6 +420,7 @@ public class RaceFrame extends JFrame {
         for (int i = start; i < history.size(); i++) {
             TurnRecord tr = history.get(i);
             JLabel chip = new JLabel("C" + tr.getCarId() + " (cy" + tr.getCycleNumber() + ")");
+            chip.setToolTipText(tr.toFormattedLine());
             chip.setOpaque(true);
             chip.setFont(new Font("SansSerif", Font.BOLD, 10));
             chip.setForeground(Color.WHITE);

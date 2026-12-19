@@ -1,6 +1,6 @@
 =====================================================================
   AIU CSE233 - ROUND-ROBIN RACING GAME: AUTOMATED TEST EVIDENCE
-  Executed: 2026-12-19 16:42:37
+  Executed: 2026-12-19 23:01:31
   Runner Thread: main
 =====================================================================
 
@@ -12,10 +12,11 @@
        Quantum=1 -> delta/turn=2.50, totalTurns=48 | Quantum=4 -> delta/turn=10.00, totalTurns=12
 
 [PASS] Test 3: Car Finishes Early (Skipped in Later Cycles)
-       Rocket finished at Turn=4 (totalTurns=2), Cruise totalTurns=8, ReceivedTurnAfterFinish=false
+       Rocket finished at Turn=4 (totalTurns=2), Cruise totalTurns=8, ReceivedTurnAfterFinish=false, SkippedFinishedChecks=6
 
 [PASS] Test 4: Simultaneous Access & Shared State Integrity
        Cars=6, OwnershipViolations=0, MonotonicPosViolations=0, FinishingOrderSize=6, UniqueRanks=true
+       Sync Metrics (Lab 6 Mutex/Cond): carWaits=112, schedulerWaits=112, pauseWaits=0, signals=234, ownershipViolations=0, monotonicViolations=0, zeroBusyWait=true
 
 [PASS] Test 5: Race Termination (Stop-on-Winner & All-Finish)
        StopOn1stWinner: completed=true, finishedCount=1, winner=Sprinter
@@ -25,7 +26,8 @@
        CarThreads=5 allTERMINATED=true, WeatherThread=TERMINATED, SchedulerFlag=true
 
 [PASS] Test 7 (Bonus): Weather Thread, Boost Zones, Obstacles & Events
-       WeatherChanges=25, CarWeatherAcks=122, BoostHits=31, ObstacleHits=46, Breakdowns=10, NitroBoosts=20
+       WeatherChanges=24, CarWeatherAcks=121, BoostHits=30, ObstacleHits=49, Breakdowns=14, NitroBoosts=20
+       Environment Metrics (Bonus): enabled=true, zones=4, boostHits=30, obstacleHits=49, obstacleBlocks=7, breakdowns=14, nitroBoosts=20
 
 ---------------------------------------------------------------------
 SUMMARY: 7 / 7 tests passed.
