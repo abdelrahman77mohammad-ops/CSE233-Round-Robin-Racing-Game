@@ -110,6 +110,10 @@ public class Main {
 
     public static void main(String[] args) throws Exception {
         for (String arg : args) {
+            if ("--help".equalsIgnoreCase(arg) || "-h".equalsIgnoreCase(arg)) {
+                printUsage();
+                return;
+            }
             if ("--test".equalsIgnoreCase(arg)) {
                 runTestMode();
                 return;
@@ -124,6 +128,26 @@ public class Main {
             }
         }
         runGuiMode();
+    }
+
+    private static void printUsage() {
+        System.out.println("AIU CSE233 - Round-Robin Racing Game");
+        System.out.println("Usage: java -cp out/production/RoundRobinRacingGame com.aiu.os.rrrace.Main [options]");
+        System.out.println();
+        System.out.println("Modes:");
+        System.out.println("  (no args)              Launch Swing GUI dashboard (main thread runs RR scheduler)");
+        System.out.println("  --cli                  Run ASCII terminal mode");
+        System.out.println("  --test                 Run all 7 automated verification tests & save docs/test_evidence.txt");
+        System.out.println("  --capture-screenshots  Run a seeded race and capture 3 PNG screenshots under docs/screenshots/");
+        System.out.println("  --help, -h             Display this help message");
+        System.out.println();
+        System.out.println("CLI options (used with --cli):");
+        System.out.println("  --cars=N               Number of racing cars (3-6, default: 5)");
+        System.out.println("  --distance=D           Finish-line distance in units (default: 100)");
+        System.out.println("  --quantum=Q            Time quantum in simulation steps per turn (default: 3)");
+        System.out.println("  --delay=MS             Animation delay per step in ms (default: 40)");
+        System.out.println("  --no-bonus             Disable Weather Thread, Boost Zones, Obstacles & Random Events");
+        System.out.println("  --stop-first           Stop race immediately when the first winner finishes");
     }
 
     private static void runTestMode() {
@@ -175,6 +199,7 @@ public class Main {
         RoundRobinScheduler scheduler = new RoundRobinScheduler(config, renderer::renderUpdate);
         RaceSnapshot finalSnapshot = scheduler.runRace();
         renderer.printFinalResults(finalSnapshot);
+        System.out.println(scheduler.getSchedulerMetricsSummary());
     }
 
     private static void runGuiMode() throws Exception {

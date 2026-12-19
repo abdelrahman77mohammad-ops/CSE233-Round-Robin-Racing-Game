@@ -5,7 +5,9 @@ import com.aiu.os.rrrace.model.Car;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Race configuration parameters including cars, finish-line distance,
@@ -44,7 +46,25 @@ public final class RaceConfig {
             throw new IllegalArgumentException("Time quantum must be at least 1 simulation step.");
         }
         this.carTemplates = new ArrayList<>(carTemplates.size());
+        Set<Integer> seenIds = new HashSet<>();
+        Set<String> seenNames = new HashSet<>();
         for (Car c : carTemplates) {
+            if (c == null) {
+                throw new IllegalArgumentException("Car template cannot be null.");
+            }
+            if (!seenIds.add(c.getId())) {
+                throw new IllegalArgumentException("Duplicate car ID detected: " + c.getId());
+            }
+            if (c.getName() == null || c.getName().isBlank()) {
+                throw new IllegalArgumentException("Car name cannot be blank for car ID: " + c.getId());
+            }
+            String normalizedName = c.getName().trim().toLowerCase();
+            if (!seenNames.add(normalizedName)) {
+                throw new IllegalArgumentException("Duplicate car name detected: " + c.getName());
+            }
+            if (c.getBaseSpeed() <= 0) {
+                throw new IllegalArgumentException("Base speed must be positive for car: " + c.getName());
+            }
             this.carTemplates.add(c.copy());
         }
         this.finishLineDistance = finishLineDistance;
@@ -122,5 +142,19 @@ public final class RaceConfig {
     public String describeQuantum() {
         return timeQuantumSteps + " simulation step(s) per turn"
                 + (stepDelayMs > 0 ? " (~" + (timeQuantumSteps * stepDelayMs) + " ms)" : " (instant)");
+    }
+
+    /** Formats the initial race configuration summary before launching car threads (Req 2.A). */
+    public String formatInitialSummary(String schedulerThreadName) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Scheduler Thread : ").append(schedulerThreadName).append('\n');
+        sb.append("Cars             : ").append(getCarCount()).append('\n');
+        sb.append("Finish Distance  : ").append(String.format("%.1f units", finishLineDistance)).append('\n');
+        sb.append("Time Quantum     : ").append(describeQuantum()).append('\n');
+        sb.append("Stop on 1st Win  : ").append(stopOnFirstWinner ? "Yes" : "No (all finish)").append('\n');
+        sb.append("Bonus Systems    : ").append(bonusEnabled
+                ? "ON (Weather Thread, Boost Zones, Obstacles, Random Events)"
+                : "OFF (Core RR only)");
+        return sb.toString();
     }
 }

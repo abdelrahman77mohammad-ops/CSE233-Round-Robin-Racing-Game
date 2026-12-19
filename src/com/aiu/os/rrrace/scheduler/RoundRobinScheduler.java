@@ -34,6 +34,12 @@ public class RoundRobinScheduler {
     private volatile boolean allThreadsStarted = false;
     private volatile boolean allThreadsTerminated = false;
 
+    // Lab 7-inspired Dispatcher & Scheduler performance metrics
+    private volatile int totalDispatchCount = 0;
+    private volatile int skippedFinishedCount = 0;
+    private volatile long totalDispatchOverheadNanos = 0L;
+    private volatile long totalRaceDurationNanos = 0L;
+
     public RoundRobinScheduler(RaceConfig config, Consumer<RaceSnapshot> onUpdate) {
         this.config = config;
         this.onUpdate = onUpdate;
@@ -59,7 +65,13 @@ public class RoundRobinScheduler {
         stopRequested = false;
         allThreadsStarted = false;
         allThreadsTerminated = false;
+        totalDispatchCount = 0;
+        skippedFinishedCount = 0;
+        totalDispatchOverheadNanos = 0L;
+        totalRaceDurationNanos = 0L;
         managedCarThreads.clear();
+
+        long raceStartNanos = System.nanoTime();
 
         // Start one dedicated thread per car
         for (int i = 0; i < cars.size(); i++) {
@@ -113,13 +125,17 @@ public class RoundRobinScheduler {
                     }
                     if (raceState.isCarFinished(i)) {
                         // Skip finished cars in later cycles
+                        skippedFinishedCount++;
                         continue;
                     }
 
                     anyCarScheduledThisCycle = true;
                     turnNumber++;
 
+                    long dispatchStartNanos = System.nanoTime();
                     boolean stillRunning = raceState.grantTurnAndWait(i, cycleNumber, turnNumber);
+                    totalDispatchOverheadNanos += (System.nanoTime() - dispatchStartNanos);
+                    totalDispatchCount++;
                     emitUpdate();
 
                     if (!stillRunning) {
@@ -181,6 +197,8 @@ public class RoundRobinScheduler {
                 }
             }
             allThreadsTerminated = allJoined;
+            totalRaceDurationNanos = Math.max(0L, System.nanoTime() - raceStartNanos);
+            raceState.logMessage(getSchedulerMetricsSummary());
             raceState.logMessage("Thread cleanup verified: allThreadsTerminated=" + allJoined);
             emitUpdate();
         }
@@ -241,6 +259,35 @@ public class RoundRobinScheduler {
 
     public boolean areAllThreadsTerminated() {
         return allThreadsTerminated;
+    }
+
+    public int getTotalDispatchCount() {
+        return totalDispatchCount;
+    }
+
+    public int getSkippedFinishedCount() {
+        return skippedFinishedCount;
+    }
+
+    public double getTotalRaceDurationMs() {
+        return totalRaceDurationNanos / 1_000_000.0;
+    }
+
+    public double getAverageTurnDurationMs() {
+        if (totalDispatchCount == 0) {
+            return 0.0;
+        }
+        return (totalDispatchOverheadNanos / (double) totalDispatchCount) / 1_000_000.0;
+    }
+
+    public String getSchedulerMetricsSummary() {
+        return String.format(
+                "Scheduler Metrics (Lab 7): dispatches=%d, skippedFinished=%d, avgTurn=%.2f ms, totalRace=%.2f ms",
+                totalDispatchCount,
+                skippedFinishedCount,
+                getAverageTurnDurationMs(),
+                getTotalRaceDurationMs()
+        );
     }
 
     private void emitUpdate() {
