@@ -12,5 +12,22 @@ public enum CarStatus {
     /** Temporarily blocked (e.g., obstacle penalty or engine breakdown). */
     BLOCKED,
     /** Reached or crossed the finish line; skipped in future cycles. */
-    FINISHED
+    FINISHED;
+
+    public boolean isEligibleForTurn() {
+        return this != FINISHED;
+    }
+
+    public boolean isTerminal() {
+        return this == FINISHED;
+    }
+
+    public String getBadgeLabel() {
+        return switch (this) {
+            case WAITING -> "WAIT";
+            case RUNNING -> "RUN";
+            case BLOCKED -> "BLOCK";
+            case FINISHED -> "DONE";
+        };
+    }
 }
