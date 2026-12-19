@@ -3,6 +3,7 @@ package com.aiu.os.rrrace.sync;
 import com.aiu.os.rrrace.environment.TrackFeature;
 import com.aiu.os.rrrace.environment.WeatherCondition;
 import com.aiu.os.rrrace.model.Car;
+import com.aiu.os.rrrace.model.CarStatus;
 
 import java.util.Collections;
 import java.util.List;
@@ -30,6 +31,7 @@ public final class RaceSnapshot {
     private final List<TrackFeature> trackFeatures;
     private final boolean bonusEnabled;
     private final String schedulerThreadName;
+    private final String syncMetricsSummary;
 
     public RaceSnapshot(List<Car> cars, int activeCarIndex, int currentCycle, int currentTurn,
                         double finishLineDistance, int timeQuantumSteps,
@@ -39,6 +41,20 @@ public final class RaceSnapshot {
                         List<String> recentLogs, List<TurnRecord> turnHistory,
                         List<TrackFeature> trackFeatures, boolean bonusEnabled,
                         String schedulerThreadName) {
+        this(cars, activeCarIndex, currentCycle, currentTurn, finishLineDistance, timeQuantumSteps,
+                currentWeather, weatherVersion, raceRunning, racePaused, raceCompleted,
+                winnerName, finishingOrder, recentLogs, turnHistory, trackFeatures, bonusEnabled,
+                schedulerThreadName, "");
+    }
+
+    public RaceSnapshot(List<Car> cars, int activeCarIndex, int currentCycle, int currentTurn,
+                        double finishLineDistance, int timeQuantumSteps,
+                        WeatherCondition currentWeather, int weatherVersion,
+                        boolean raceRunning, boolean racePaused, boolean raceCompleted,
+                        String winnerName, List<Car> finishingOrder,
+                        List<String> recentLogs, List<TurnRecord> turnHistory,
+                        List<TrackFeature> trackFeatures, boolean bonusEnabled,
+                        String schedulerThreadName, String syncMetricsSummary) {
         this.cars = Collections.unmodifiableList(cars);
         this.activeCarIndex = activeCarIndex;
         this.currentCycle = currentCycle;
@@ -57,6 +73,7 @@ public final class RaceSnapshot {
         this.trackFeatures = Collections.unmodifiableList(trackFeatures);
         this.bonusEnabled = bonusEnabled;
         this.schedulerThreadName = schedulerThreadName;
+        this.syncMetricsSummary = (syncMetricsSummary != null) ? syncMetricsSummary : "";
     }
 
     public List<Car> getCars() {
@@ -129,5 +146,36 @@ public final class RaceSnapshot {
 
     public String getSchedulerThreadName() {
         return schedulerThreadName;
+    }
+
+    public String getSyncMetricsSummary() {
+        return syncMetricsSummary;
+    }
+
+    public int getFinishedCarCount() {
+        int count = 0;
+        for (Car car : cars) {
+            if (car.getStatus() == CarStatus.FINISHED) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public int getBlockedCarCount() {
+        int count = 0;
+        for (Car car : cars) {
+            if (car.getStatus() == CarStatus.BLOCKED) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public Car getActiveCar() {
+        if (activeCarIndex >= 0 && activeCarIndex < cars.size()) {
+            return cars.get(activeCarIndex);
+        }
+        return null;
     }
 }

@@ -79,4 +79,16 @@ public final class TurnRecord {
     public CarStatus getStatusAfter() {
         return statusAfter;
     }
+
+    public String toFormattedLine() {
+        return String.format("Cycle %d | Turn %d | C%d %s: %.1f -> %.1f (+%.1f) [%s | %s] %s",
+                cycleNumber, turnNumber, carId, carName, startPos, endPos, delta,
+                statusAfter, weather != null ? weather.getCode() : "N/A",
+                note != null ? note : "");
+    }
+
+    @Override
+    public String toString() {
+        return toFormattedLine();
+    }
 }
