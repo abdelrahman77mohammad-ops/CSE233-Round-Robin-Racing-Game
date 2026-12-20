@@ -159,8 +159,16 @@ Full raw output is archived in [`docs/test_evidence.txt`](test_evidence.txt) (ex
 ## 8. Execution Screenshots
 
 1. **Initial Setup & Starting Grid** (`docs/screenshots/01_initial_setup.png`) — Shows configurable parameters, Boost/Obstacle zones, initial `WAITING` states, and `SCHEDULER: main`.
+
+   ![Initial Setup and Starting Grid](screenshots/01_initial_setup.png)
+
 2. **Mid-Race Round-Robin Execution** (`docs/screenshots/02_mid_race_round_robin.png`) — Shows `C1 Apex Red` highlighted as active (`RUNNING`), `C5 Cyber Violet` temporarily `BLOCKED` after an engine breakdown, live weather updates in the log, and the cyclic turn timeline (`C2 (cy1) -> C3 (cy1) -> C4 (cy1) -> C5 (cy1) -> C1 (cy2) -> ...`).
+
+   ![Mid-Race Round-Robin Execution](screenshots/02_mid_race_round_robin.png)
+
 3. **Final Leaderboard & Safe Cleanup** (`docs/screenshots/03_final_leaderboard.png`) — Shows winner announcement (`Blue Bolt`), finished cars skipped in late cycles (`C1(cy14) -> C3(cy14) -> C4(cy14) -> C5(cy14) -> C4(cy15) -> C5(cy15)`), complete final ranks, and `allThreadsTerminated=true`.
+
+   ![Final Leaderboard and Safe Cleanup](screenshots/03_final_leaderboard.png)
 
 ---
 
@@ -174,4 +182,4 @@ All five team members contributed on independent feature branches targeting `mai
 | 2 | **Youssef El-Serafy** | `24100476` | `elserafyyousef4-tech` | `feature/youssef-sync-telemetry` | Merged (PR #1, `401074f`) |
 | 3 | **Adham** | `24100500` | `adhamwaheed1` | `feature/adham-car-engine` | Merged (PR #2, `081e46a`) |
 | 4 | **Khaled Mohamed** | `24100541` | `km888569-Tyson` | `feature/khaled-environment-telemetry` | Merged (PR #3, `1d9d266`) |
-| 5 | **Hassan Yasser** | `24100535` | `Hass427` | `feature/hassan-ui-tests-docs` | PR #4 (Final integration) |
+| 5 | **Hassan Yasser** | `24100535` | `Hass427` | `feature/hassan-ui-tests-docs` | Merged (PR #4, `0ef5f6f`) |
