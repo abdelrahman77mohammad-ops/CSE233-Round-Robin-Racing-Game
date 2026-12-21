@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="2. CLI Terminal (Core - No Bonus)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.aiu.os.rrrace.Main" />
+    <module name="RoundRobinRacingGame" />
+    <option name="PROGRAM_PARAMETERS" value="--cli --no-bonus --cars=5 --distance=100 --quantum=3 --delay=40" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
